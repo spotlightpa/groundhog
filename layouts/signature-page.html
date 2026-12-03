@@ -1,0 +1,190 @@
+{{ define "extra-head" }}
+<script type="module">
+  import Alpine from "/alpine.js";
+  function fetcher() {
+    return {
+      url: "",
+      buildURL() {
+        let params = new URLSearchParams(new FormData(this.$refs.form));
+        params.delete("csrf");
+        this.url = `/app/signature-preview?${params}`;
+      },
+      init() {
+        this.buildURL();
+      },
+    };
+  }
+  Alpine.data("fetcher", fetcher);
+  Alpine.start();
+</script>
+{{ end }}
+{{ define "body" }}
+<div
+  class="my-8 w-full bg-white max-w-screen-lg font-sans rounded shadow p-4"
+  x-data="fetcher"
+>
+  <div class="flex justify-between">
+    <h1 class="text-2xl text-slate-500 font-bold break-words min-w-0">
+      Gmail Signature for {{ .Account }}
+    </h1>
+    <form class="" action="/app/logout" method="post">
+      <button
+        class="px-4 py-2 appearance-none shadow hover:shadow-lg rounded bg-[#f00] hover:bg-[#d70000] focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50 text-white uppercase tracking-wider"
+      >
+        Log&nbsp;out
+      </button>
+    </form>
+  </div>
+
+  {{ with .Signature }}
+  <h2 class="mt-4 text-xl font-bold">Current Signature</h2>
+  <div class="mt-2">
+    <iframe
+      class="border border-slate-400 w-[475px] max-w-full aspect-[475/300] shadow"
+      srcdoc="{{ . }}"
+    ></iframe>
+  </div>
+  {{ end }}
+  <div class="mt-4 flex flex-wrap gap-8 justify-stretch">
+    <div class="flex-1 min-w-[300px]">
+      <h2 class="text-xl font-bold">Update Signature</h2>
+      <form
+        x-ref="form"
+        action="/app/signature"
+        method="post"
+        @input.debounce="buildURL"
+      >
+        <input type="hidden" name="account" value="{{ .Account }}" />
+        <input type="hidden" name="csrf" value="{{ .CSRF }}" />
+        <div class="flex flex-col gap-2">
+          <label>
+            <p class="font-bold">Name</p>
+            <input
+              name="name"
+              value="{{ .Name }}"
+              placeholder="William Penn"
+              class="w-full rounded border border-slate-400 p-2 font-sans leading-normal outline-none ring-2 ring-transparent focus:ring-[#009edb]"
+            />
+          </label>
+          <label>
+            <p class="font-bold">Email</p>
+            <input
+              name="email"
+              value="{{ .Email }}"
+              placeholder="wpenn@spotlightpa.org"
+              class="w-full rounded border border-slate-400 p-2 font-sans leading-normal outline-none ring-2 ring-transparent focus:ring-[#009edb]"
+            />
+          </label>
+          <label>
+            <p class="font-bold">Almanack Photo ID</p>
+            <input
+              name="photoid"
+              value="{{ .PhotoID }}"
+              class="w-full rounded border border-slate-400 p-2 font-sans leading-normal outline-none ring-2 ring-transparent focus:ring-[#009edb]"
+            />
+            <p class="mt-1 leading-snug">
+              Upload a square crop headshot approximately from the shoulders up with face centered into the
+              <a
+                class="text-[#009edb] underline"
+                href="https://almanack.data.spotlightpa.org/admin/uploader"
+                target="_blank"
+              >Almanack Photo Manager</a> and paste image path here. Use search feature to find existing headshots.
+            </p>
+          </label>
+          <label>
+            <p class="font-bold">Profile link</p>
+            <input
+              name="profilelink"
+              value="{{ .ProfileLink }}"
+              placeholder="https://www.spotlightpa.org/authors/william-penn/"
+              class="w-full rounded border border-slate-400 p-2 font-sans leading-normal outline-none ring-2 ring-transparent focus:ring-[#009edb]"
+            />
+            <p class="mt-1 leading-snug">
+              URL of author page, if any.
+            </p>
+          </label>
+          <label>
+            <p class="font-bold">Role</p>
+            <input
+              name="role"
+              value="{{ .Role }}"
+              placeholder="Reporter, Editor"
+              class="w-full rounded border border-slate-400 p-2 font-sans leading-normal outline-none ring-2 ring-transparent focus:ring-[#009edb]"
+            />
+          </label>
+          <label>
+            <p class="font-bold">Pronouns</p>
+            <input
+              name="pronouns"
+              value="{{ .Pronouns }}"
+              placeholder="he/him, she/her, they/them"
+              class="w-full rounded border border-slate-400 p-2 font-sans leading-normal outline-none ring-2 ring-transparent focus:ring-[#009edb]"
+            />
+          </label>
+          <label>
+            <p class="font-bold">X.com</p>
+            <input
+              name="twitter"
+              value="{{ .Twitter }}"
+              placeholder="@username"
+              class="w-full rounded border border-slate-400 p-2 font-sans leading-normal outline-none ring-2 ring-transparent focus:ring-[#009edb]"
+            />
+          </label>
+          <label>
+            <p class="font-bold">Bluesky</p>
+            <input
+              name="bluesky"
+              value="{{ .Bluesky }}"
+              placeholder="@username.bsky.social"
+              class="w-full rounded border border-slate-400 p-2 font-sans leading-normal outline-none ring-2 ring-transparent focus:ring-[#009edb]"
+            />
+          </label>
+          <label>
+            <p class="font-bold">Telephone</p>
+            <input
+              name="telephone"
+              value="{{ .Telephone }}"
+              placeholder="(215) 555-1234"
+              class="w-full rounded border border-slate-400 p-2 font-sans leading-normal outline-none ring-2 ring-transparent focus:ring-[#009edb]"
+            />
+          </label>
+          <label>
+            <p class="font-bold">Signal</p>
+            <input
+              name="signal"
+              value="{{ .Signal }}"
+              placeholder="(215) 555-1234"
+              class="w-full rounded border border-slate-400 p-2 font-sans leading-normal outline-none ring-2 ring-transparent focus:ring-[#009edb]"
+            />
+          </label>
+          <div class="flex flex-wrap gap-4 align-stretch pt-2">
+            <button
+              class="px-4 py-2 appearance-none shadow hover:shadow-lg rounded bg-[#009edb] hover:bg-[#0cb4eb] focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50 text-white uppercase tracking-wider"
+            >
+              Set signature
+            </button>
+
+            <a
+              href="https://mail.google.com/mail/u/0/#settings/general"
+              class="px-4 py-2 appearance-none shadow hover:shadow-lg rounded bg-[#009edb] hover:bg-[#0cb4eb] focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50 text-white uppercase tracking-wider"
+              target="_blank"
+            >
+              Open Gmail settings
+            </a>
+
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="flex-1 min-w-[300px]">
+      <div :class="{ 'hidden': !url }">
+        <h2 class="text-xl font-bold">Preview Signature</h2>
+        <iframe
+          class="mt-4 border border-slate-400 shadow w-[475px] max-w-full aspect-[475/300]"
+          :src="url"
+        >Loading…</iframe>
+      </div>
+    </div>
+  </div>
+</div>
+{{ end }}

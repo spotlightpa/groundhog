@@ -1,0 +1,20 @@
+module github.com/spotlightpa/groundhog
+
+go 1.27.4
+
+require (
+	github.com/earthboundkid/assert v0.26.8
+	github.com/earthboundkid/flagx/v2 v2.26.1
+	github.com/earthboundkid/hmacsig v0.26.1
+	github.com/earthboundkid/mid v0.26.2
+	github.com/earthboundkid/versioninfo/v2 v2.24.1
+	github.com/getsentry/sentry-go v0.50.0
+	github.com/go-chi/chi/v5 v5.5.0
+	github.com/gophertools/requests/v2 v2.26.0
+)
+
+require (
+	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
+)
