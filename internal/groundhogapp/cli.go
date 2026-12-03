@@ -1,12 +1,16 @@
 package groundhogapp
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
+	"os/signal"
 	"strings"
+	"time"
 
 	"github.com/earthboundkid/flagx/v2"
 	"github.com/earthboundkid/hmacsig"
@@ -24,7 +28,7 @@ func CLI(args []string) int {
 		return 2
 	}
 	if err = app.Exec(); err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		logger.Printf("FATAL: %v\n", err)
 		return 1
 	}
 	return 0
@@ -73,8 +77,35 @@ type appEnv struct {
 }
 
 func (app *appEnv) Exec() (err error) {
-	logger.Printf("starting on %s", app.addr)
-	return http.ListenAndServe(app.addr, app.routes())
+	logger.Print("starting")
+	srv := http.Server{
+		Handler:  app.routes(),
+		ErrorLog: logger,
+	}
+
+	ln, err := net.Listen("tcp", app.addr)
+	if err != nil {
+		return err
+	}
+	logger.Printf("listening on %v", ln.Addr())
+	idleConnsClosed := make(chan struct{})
+	go func() {
+		defer close(idleConnsClosed)
+		sigint := make(chan os.Signal, 1)
+		signal.Notify(sigint, os.Interrupt)
+		<-sigint
+
+		ctx, done := context.WithTimeout(context.Background(), 10*time.Second)
+		defer done()
+		logger.Printf("http.Server.Shutdown: %v", srv.Shutdown(ctx))
+	}()
+	err = srv.Serve(ln)
+	logger.Printf("http.Server.Serve: %v", err)
+	<-idleConnsClosed
+	if err == http.ErrServerClosed {
+		return nil
+	}
+	return err
 }
 
 func (app *appEnv) initSentry(dsn string) error {
