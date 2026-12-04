@@ -3,6 +3,7 @@ package groundhogapp
 import (
 	"io"
 	"net/http"
+	"net/url"
 
 	"github.com/spotlightpa/groundhog/static"
 )
@@ -11,6 +12,29 @@ func (app *appEnv) healthcheck(w http.ResponseWriter, r *http.Request) http.Hand
 	w.WriteHeader(http.StatusOK)
 	io.WriteString(w, "OK")
 	return nil
+}
+
+func (app *appEnv) getViewPreview(w http.ResponseWriter, r *http.Request) http.Handler {
+	if err := r.ParseForm(); err != nil {
+		return app.replyErr(err)
+	}
+	src := r.Form.Get("zip-source")
+	app.sessionManager.Put(r.Context(), "zip-source", src)
+	dst, _ := url.JoinPath("/", r.Form.Get("dst"))
+	http.Redirect(w, r, dst, http.StatusFound)
+	return nil
+}
+
+func (app *appEnv) getOther(w http.ResponseWriter, r *http.Request) http.Handler {
+	src := app.sessionManager.GetString(r.Context(), "zip-source")
+	if src == "" {
+		return http.HandlerFunc(app.notFound)
+	}
+	fsys, err := app.svc.FSCache.Get(r.Context(), src)
+	if err != nil {
+		return app.replyErr(err)
+	}
+	return http.FileServerFS(fsys)
 }
 
 func (app *appEnv) notFound(w http.ResponseWriter, r *http.Request) {

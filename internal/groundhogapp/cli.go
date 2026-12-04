@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/alexedwards/scs/v2"
 	"github.com/earthboundkid/flagx/v2"
-	"github.com/earthboundkid/hmacsig"
 	"github.com/earthboundkid/versioninfo/v2"
 
 	"github.com/getsentry/sentry-go"
@@ -50,20 +50,18 @@ Options:
 		fl.PrintDefaults()
 	}
 	fl.StringVar(&app.addr, "addr", ":1249", "specify an address to listen on")
+	fl.StringVar(&app.env, "env", "dev", "")
 	sentryDSN := fl.String("sentry-dsn", "", "DSN `pseudo-URL` for Sentry")
-	secret := fl.String("signing-secret", "", "`secret` for HMAC cookie signing")
+	svcConfig := AddFlags(fl)
 	if err := fl.Parse(args); err != nil {
 		return err
 	}
 	if err := flagx.ParseEnv(fl, AppName); err != nil {
 		return err
 	}
+	app.svc = svcConfig()
 	logger.SetPrefix(AppName + " ")
 	logger.SetFlags(log.LstdFlags | log.Lshortfile)
-	app.signer = hmacsig.NewSigner(*secret)
-	if *secret == "" {
-		logger.Println("WARNING: no signing-secret")
-	}
 	if err := app.initSentry(*sentryDSN); err != nil {
 		return err
 	}
@@ -71,9 +69,10 @@ Options:
 }
 
 type appEnv struct {
-	addr   string
-	env    string
-	signer hmacsig.Signer
+	addr           string
+	env            string
+	sessionManager *scs.SessionManager
+	svc            *Services
 }
 
 func (app *appEnv) Exec() (err error) {

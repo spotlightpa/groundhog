@@ -1,46 +1,45 @@
-package zipcache_test
+package fscache_test
 
 import (
-	"archive/zip"
-	"bytes"
+	"context"
 	crand "crypto/rand"
+	"errors"
 	"io"
 	"io/fs"
+	"slices"
 	"testing"
+	"testing/fstest"
 
 	"github.com/earthboundkid/assert"
-	"github.com/spotlightpa/groundhog/internal/zipcache"
-	"gocloud.dev/blob"
-	_ "gocloud.dev/blob/memblob"
+	"github.com/spotlightpa/groundhog/internal/fscache"
 )
 
 func TestZipCacheEviction(t *testing.T) {
 	be := assert.FailsNow(t)
 	const payloadSize = 1 << 20 // 1 MiB of incompressible data per archive
-	makeZip := func() []byte {
-		var buf bytes.Buffer
-		zw := zip.NewWriter(&buf)
-		w := be.OK(zw.CreateHeader(&zip.FileHeader{Name: "data.bin", Method: zip.Store}))
+	makeZip := func() fs.FS {
 		payload := make([]byte, payloadSize)
 		be.OK(crand.Read(payload))
-		be.OK(w.Write(payload))
-		be.NilError(zw.Close())
-
-		return buf.Bytes()
+		fsys := fstest.MapFS{
+			"data.bin": &fstest.MapFile{
+				Data: payload,
+			},
+		}
+		return fsys
 	}
 
 	ctx := t.Context()
 
-	b := be.OK(blob.OpenBucket(ctx, "mem://"))
-	defer b.Close()
 	files := []string{"a.zip", "b.zip", "c.zip"}
-	for _, key := range files {
-		be.NilError(b.WriteAll(ctx, key, makeZip(), nil))
-	}
 
-	zc := be.OK(zipcache.New(b, 2))
+	zc := fscache.New(2, func(ctx context.Context, key string) (fsys fs.FS, err error) {
+		if !slices.Contains(files, key) {
+			return nil, errors.New("bad filename")
+		}
+		return makeZip(), nil
+	})
 
-	get := func(key string) *zip.Reader { return be.OK(zc.Get(ctx, key)) }
+	get := func(key string) fs.FS { return be.OK(zc.Get(ctx, key)) }
 
 	// Warm A & B in the cache
 	get("a.zip")
@@ -56,10 +55,6 @@ func TestZipCacheEviction(t *testing.T) {
 		i++
 	}))
 
-	// Identity
-	be.Equal(get("a.zip"), get("a.zip"))
-	// Difference
-	be.NotEqual(get("a.zip"), get("b.zip"))
 	// Functionality
 	be.NotOK(zc.Get(ctx, "d.zip"))
 	f := be.OK(get("a.zip").Open("data.bin"))

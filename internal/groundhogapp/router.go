@@ -3,35 +3,51 @@ package groundhogapp
 import (
 	"io/fs"
 	"net/http"
-	"path/filepath"
 	"time"
 
+	"github.com/alexedwards/scs/v2"
 	"github.com/earthboundkid/mid"
 	"github.com/spotlightpa/groundhog/static"
 )
 
+// NewHandler builds an http.Handler for use in tests.
+func NewHandler(svc *Services) http.Handler {
+	app := &appEnv{svc: svc}
+	return app.routes()
+}
+
 func (app *appEnv) routes() http.Handler {
+	app.sessionManager = scs.New()
+	app.sessionManager.Cookie.Secure = app.isProd()
+
 	mux := http.NewServeMux()
-	mux.Handle("GET /_groundhog/healthcheck", mid.Controller(app.healthcheck))
+	mw := mid.Stack{
+		app.logRoute,
+		timeoutMiddleware(10 * time.Second),
+		app.sessionManager.LoadAndSave,
+		versionMiddleware,
+	}
+	mw.
+		Control(mux, "GET /", app.getOther).
+		Control(mux, "GET /_groundhog/healthcheck", app.healthcheck).
+		Control(mux, "GET /_groundhog/view-preview", app.getViewPreview)
 
 	// Register static files
-	fs.WalkDir(static.FS, ".", func(path string, d fs.DirEntry, err error) error {
+	var fsys fs.FS = static.FS
+	// TODO
+	// if app.reloadStatic {
+	// 	root, err := os.OpenRoot(app.staticPath)
+	// 	fsys = root.FS()
+	// }
+	fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
-		mux.HandleFunc("GET /"+path, func(w http.ResponseWriter, r *http.Request) {
-			if app.isProd() {
-				http.ServeFileFS(w, r, static.FS, path)
-			} else {
-				http.ServeFile(w, r, filepath.Join("static", path))
-			}
+		mw.HandleFunc(mux, "GET /"+path, func(w http.ResponseWriter, r *http.Request) {
+			http.ServeFileFS(w, r, fsys, path)
 		})
 		return nil
 	})
 
-	mw := mid.Stack{
-		app.logRoute,
-		timeoutMiddleware(10 * time.Second),
-	}
-	return mw.Handler(mux)
+	return mux
 }

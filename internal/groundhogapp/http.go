@@ -42,3 +42,10 @@ func versionMiddleware(next http.Handler) http.Handler {
 		next.ServeHTTP(w, r)
 	})
 }
+
+func (app *appEnv) replyErr(err error) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		app.logErr(r.Context(), err)
+		// TODO
+	}
+}
