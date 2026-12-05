@@ -34,6 +34,7 @@ func (app *appEnv) getOther(w http.ResponseWriter, r *http.Request) http.Handler
 	if err != nil {
 		return app.replyHTMLErr(err)
 	}
+	w.Header().Set("Cache-Control", "private")
 	return http.FileServerFS(fsys)
 }
 

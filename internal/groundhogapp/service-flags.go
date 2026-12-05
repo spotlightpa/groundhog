@@ -1,13 +1,9 @@
 package groundhogapp
 
 import (
-	"context"
 	"flag"
-	"io/fs"
-	"os"
 
 	"github.com/earthboundkid/hmacsig"
-	"github.com/spotlightpa/groundhog/internal/sfcache"
 )
 
 func AddFlags(fl *flag.FlagSet) func() *Services {
@@ -17,14 +13,7 @@ func AddFlags(fl *flag.FlagSet) func() *Services {
 		if *secret == "" {
 			logger.Println("WARNING: no signing-secret")
 		}
-		zc := sfcache.New(1, func(ctx context.Context, key string) (fsys fs.FS, err error) {
-			// TODO Fix me
-			root, err := os.OpenRoot(key)
-			if err != nil {
-				return nil, err
-			}
-			return root.FS(), nil
-		})
+		zc := NewZipCache()
 		return &Services{
 			Signer:  hmacsig.NewSigner(*secret),
 			FSCache: zc,
