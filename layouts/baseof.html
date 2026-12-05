@@ -4,17 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>
-      {{- block "title" . -}} {{ .Title }} • Gmail Signature Tool {{- end -}}
+      {{- block "title" . -}} {{ .Title }} • Spotlight PA Groundhog Day {{- end -}}
     </title>
-    <link rel="stylesheet" href="/style.css" />
-    <script src="/tailwind.js"></script>
+
     <meta property="og:site_name" content="Spotlight PA" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="{{ .Title }}" />
     {{ block "extra-head" . }}{{ end }}
   </head>
   <body
-    class="{{ block `body-class` . }}bg-gear p-2 min-h-screen flex justify-center font-mono{{ end }}"
+    class="{{ block `body-class` . }}{{ end }}"
   >
     {{ block "body" . }}
     {{ end }}

@@ -1,14 +1,20 @@
 package groundhogapp
 
 import (
+	"bytes"
 	"context"
+	jsonv2 "encoding/json/v2"
+	"fmt"
+	"io"
 	"net/http"
 	"time"
 
 	"github.com/earthboundkid/mid"
+	"github.com/earthboundkid/resperr/v2"
 	"github.com/earthboundkid/versioninfo/v2"
 	"github.com/getsentry/sentry-go"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/spotlightpa/groundhog/layouts"
 )
 
 func (app *appEnv) logRoute(h http.Handler) http.Handler {
@@ -43,9 +49,84 @@ func versionMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-func (app *appEnv) replyErr(err error) http.HandlerFunc {
+type jsonData struct {
+	StatusCode int                 `json:"statuscode"`
+	Status     string              `json:"status"`
+	Data       any                 `json:"data,omitzero"`
+	Error      string              `json:"error,omitzero"`
+	Details    map[string][]string `json:"details,omitzero"`
+}
+
+func (app *appEnv) writeJSON(w http.ResponseWriter, r *http.Request, obj jsonData) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(obj.StatusCode)
+	obj.Status = http.StatusText(obj.StatusCode)
+
+	if err := jsonv2.MarshalWrite(w, obj); err != nil {
+		app.logErr(r.Context(), err)
+	}
+}
+
+func (app *appEnv) replyJSON(data any) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		app.writeJSON(w, r, jsonData{
+			Data:       data,
+			StatusCode: http.StatusOK,
+		})
+	})
+}
+
+func (app *appEnv) replyErr(err error) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		app.logErr(r.Context(), err)
+		app.writeJSON(w, r, jsonData{
+			StatusCode: resperr.StatusCode(err),
+			Error:      resperr.UserMessage(err),
+			Details:    resperr.ValidationErrors(err),
+		})
+	})
+}
+
+func (app *appEnv) replyHTML(t func(wr io.Writer, data any) error, data any) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var buf bytes.Buffer
+		if err := t(&buf, data); err != nil {
+			app.logErr(r.Context(), err)
+			app.replyHTMLErr(err).ServeHTTP(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if _, err := buf.WriteTo(w); err != nil {
+			app.logErr(r.Context(), err)
+			return
+		}
+	}
+}
+
+func (app *appEnv) replyHTMLErr(err error) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		app.logErr(r.Context(), err)
-		// TODO
+		code := resperr.StatusCode(err)
+		var buf bytes.Buffer
+		if err := layouts.Error(&buf, struct {
+			Title      string
+			Status     string
+			StatusCode int
+			Message    string
+		}{
+			Title:      fmt.Sprintf("Error %d: %s", code, http.StatusText(code)),
+			Status:     http.StatusText(code),
+			StatusCode: code,
+			Message:    resperr.UserMessage(err),
+		}); err != nil {
+			app.logErr(r.Context(), err)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(code)
+		if _, err := buf.WriteTo(w); err != nil {
+			app.logErr(r.Context(), err)
+			return
+		}
 	}
 }

@@ -10,6 +10,8 @@ github.com/earthboundkid/hmacsig v0.26.1 h1:+54bSRq4QJmQtoKYUg3zilrX/185zKv2amuv
 github.com/earthboundkid/hmacsig v0.26.1/go.mod h1:2LnNcd8R5PvcpXCT2unKBZIw62/Ecb/mJZR6NcNXHCs=
 github.com/earthboundkid/mid v0.26.2 h1:t9zRnMnnO939v5V2vVhf5EOlij5DQ2fhtwDDHRywZf8=
 github.com/earthboundkid/mid v0.26.2/go.mod h1:qJm0z8QxSm1AFsNzANi9Yje6Z26RNHLv6JvS8oMDoIU=
+github.com/earthboundkid/resperr/v2 v2.26.1 h1:zR4uT98CRMm73AcKFv5i7YzjCeyq8qvtmFF8gv7Iydc=
+github.com/earthboundkid/resperr/v2 v2.26.1/go.mod h1:ZaWdbZwIPpB431O3UitOHURny3DJFJ5HmWjyNtr/JN8=
 github.com/earthboundkid/versioninfo/v2 v2.24.1 h1:SJTMHaoUx3GzjjnUO1QzP3ZXK6Ee/nbWyCm58eY3oUg=
 github.com/earthboundkid/versioninfo/v2 v2.24.1/go.mod h1:VcWEooDEuyUJnMfbdTh0uFN4cfEIg+kHMuWB2CDCLjw=
 github.com/getsentry/sentry-go v0.50.0 h1:gkO59rn/i0RCAXUUTflC5QVbTQGPXbaFabs2olVzc9g=

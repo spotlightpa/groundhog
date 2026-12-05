@@ -50,8 +50,5 @@ func makeTemplate(names ...string) func(wr io.Writer, data any) error {
 }
 
 var (
-	Error            = makeTemplate("baseof.html", "error.html")
-	SignaturePage    = makeTemplate("baseof.html", "signature-page.html")
-	SignatureBlock   = makeTemplate("signature-block.html")
-	SignaturePreview = makeTemplate("signature-preview.html", "signature-block.html")
+	Error = makeTemplate("baseof.html", "error.html")
 )

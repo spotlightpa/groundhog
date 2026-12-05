@@ -8,6 +8,7 @@ require (
 	github.com/earthboundkid/flagx/v2 v2.26.1
 	github.com/earthboundkid/hmacsig v0.26.1
 	github.com/earthboundkid/mid v0.26.2
+	github.com/earthboundkid/resperr/v2 v2.26.1
 	github.com/earthboundkid/versioninfo/v2 v2.24.1
 	github.com/getsentry/sentry-go v0.50.0
 	github.com/go-chi/chi/v5 v5.5.0
