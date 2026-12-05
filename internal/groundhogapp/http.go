@@ -3,6 +3,7 @@ package groundhogapp
 import (
 	"bytes"
 	"context"
+	"encoding/json/jsontext"
 	jsonv2 "encoding/json/v2"
 	"fmt"
 	"io"
@@ -61,8 +62,14 @@ func (app *appEnv) writeJSON(w http.ResponseWriter, r *http.Request, obj jsonDat
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(obj.StatusCode)
 	obj.Status = http.StatusText(obj.StatusCode)
-
-	if err := jsonv2.MarshalWrite(w, obj); err != nil {
+	var opts []jsonv2.Options
+	if !app.isProd() {
+		opts = []jsonv2.Options{
+			jsontext.WithIndent("  "),
+			jsonv2.Deterministic(true),
+		}
+	}
+	if err := jsonv2.MarshalWrite(w, obj, opts...); err != nil {
 		app.logErr(r.Context(), err)
 	}
 }
