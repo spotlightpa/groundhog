@@ -1,4 +1,4 @@
-package fscache_test
+package sfcache_test
 
 import (
 	"context"
@@ -11,7 +11,7 @@ import (
 	"testing/fstest"
 
 	"github.com/earthboundkid/assert"
-	"github.com/spotlightpa/groundhog/internal/fscache"
+	"github.com/spotlightpa/groundhog/internal/sfcache"
 )
 
 func TestZipCacheEviction(t *testing.T) {
@@ -32,7 +32,7 @@ func TestZipCacheEviction(t *testing.T) {
 
 	files := []string{"a.zip", "b.zip", "c.zip"}
 
-	zc := fscache.New(2, func(ctx context.Context, key string) (fsys fs.FS, err error) {
+	zc := sfcache.New(2, func(ctx context.Context, key string) (fsys fs.FS, err error) {
 		if !slices.Contains(files, key) {
 			return nil, errors.New("bad filename")
 		}

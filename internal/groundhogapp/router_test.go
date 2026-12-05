@@ -1,6 +1,7 @@
 package groundhogapp_test
 
 import (
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -9,8 +10,8 @@ import (
 	"github.com/earthboundkid/hmacsig"
 	"github.com/gophertools/requests/v2"
 	"github.com/gophertools/requests/v2/reqtest"
-	"github.com/spotlightpa/groundhog/internal/fscache"
 	"github.com/spotlightpa/groundhog/internal/groundhogapp"
+	"github.com/spotlightpa/groundhog/internal/sfcache"
 )
 
 // newTestServer starts an httptest.Server backed by svc.
@@ -25,7 +26,7 @@ func newTestServer(t *testing.T, svc *groundhogapp.Services) *requests.Builder {
 func TestRouter(t *testing.T) {
 	rb := newTestServer(t, &groundhogapp.Services{
 		Signer:  hmacsig.NewSigner("abc123"),
-		FSCache: fscache.New(10, nil),
+		FSCache: sfcache.New[fs.FS](10, nil),
 	})
 	assert.Run(t, "has 404 page", func(be assert.TB) {
 		m := make(http.Header)

@@ -1,30 +1,30 @@
-package fscache
+// Package sfcache has an LRU cache guarded by a x/sync/singleflight group.
+package sfcache
 
 import (
 	"context"
-	"io/fs"
 
 	lru "github.com/hashicorp/golang-lru/v2"
 	"golang.org/x/sync/singleflight"
 )
 
-type Getter func(ctx context.Context, key string) (fsys fs.FS, err error)
+type Getter[T any] func(ctx context.Context, key string) (v T, err error)
 
-type Cache struct {
-	lru    *lru.Cache[string, fs.FS]
-	getter Getter
+type Cache[T any] struct {
+	lru    *lru.Cache[string, T]
+	getter Getter[T]
 	sf     singleflight.Group
 }
 
-func New(size int, g Getter) *Cache {
-	l, err := lru.New[string, fs.FS](size)
+func New[T any](size int, g Getter[T]) *Cache[T] {
+	l, err := lru.New[string, T](size)
 	if err != nil {
 		panic(err)
 	}
-	return &Cache{getter: g, lru: l}
+	return &Cache[T]{getter: g, lru: l}
 }
 
-func (c *Cache) Get(ctx context.Context, key string) (fs.FS, error) {
+func (c *Cache[T]) Get(ctx context.Context, key string) (T, error) {
 	if fsys, ok := c.lru.Get(key); ok {
 		return fsys, nil
 	}
@@ -40,7 +40,7 @@ func (c *Cache) Get(ctx context.Context, key string) (fs.FS, error) {
 		return fsys, nil
 	})
 	if err != nil {
-		return nil, err
+		return *new(T), err
 	}
-	return v.(fs.FS), nil
+	return v.(T), nil
 }
