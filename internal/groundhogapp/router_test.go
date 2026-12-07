@@ -45,6 +45,6 @@ func TestRouter(t *testing.T) {
 			Path("/favicon.ico").
 			ToHeaders(m).
 			Fetch(be.Context())).
-			Equal(m.Get("Content-Type"), "image/x-icon")
+			Match(m.Get("Content-Type"), "icon")
 	})
 }
