@@ -1,0 +1,98 @@
+package bob
+
+import (
+	"context"
+	crand "crypto/rand"
+
+	lru "github.com/hashicorp/golang-lru/v2"
+)
+
+type Status struct {
+	Done  bool
+	Error error
+}
+
+type task func() error
+
+type argschan struct {
+	ID   ID
+	Path string
+	Data string
+}
+
+type statuschan struct {
+	ID
+	status chan Status
+}
+
+// Bob is a build manager, not a builder.
+type Bob struct {
+	newbuild chan argschan
+	status   chan statuschan
+	ctx      context.Context
+	cancel   context.CancelFunc
+	builder  *Builder
+}
+
+func New(ctx context.Context, builder *Builder) *Bob {
+	ctx, cancel := context.WithCancel(ctx)
+	b := &Bob{
+		newbuild: make(chan argschan, 1),
+		status:   make(chan statuschan),
+		ctx:      ctx,
+		cancel:   cancel,
+		builder:  builder,
+	}
+	go b.bob()
+	return b
+}
+
+func (bob *Bob) bob() {
+	defer bob.cancel()
+
+	synctasks := make(chan func())
+	var syncqueue []func()
+	m, _ := lru.New[ID, error](100)
+	go func() {
+		for f := range synctasks {
+			f()
+		}
+	}()
+	for {
+		var taskch chan func()
+		var task func()
+		if len(syncqueue) > 0 {
+			taskch = synctasks
+			task = syncqueue[0]
+		}
+		select {
+		case taskch <- task:
+			syncqueue = syncqueue[1:]
+		case in := <-bob.newbuild:
+			syncqueue = append(syncqueue, func() {
+				m.Add(in.ID, bob.builder.Build(in.ID, in.Path, in.Data))
+			})
+		case idstatus := <-bob.status:
+			err, ok := m.Get(idstatus.ID)
+			idstatus.status <- Status{ok, err}
+		case <-bob.ctx.Done():
+			return
+		}
+	}
+}
+
+func (bob *Bob) NewBuild(path, data string) ID {
+	id := ID(crand.Text())
+	bob.newbuild <- argschan{id, path, data}
+	return id
+}
+
+func (bob *Bob) Status(id ID) Status {
+	ch := make(chan Status)
+	bob.status <- statuschan{id, ch}
+	return <-ch
+}
+
+func (bob *Bob) Close() {
+	bob.cancel()
+}
