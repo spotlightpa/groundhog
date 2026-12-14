@@ -18,15 +18,14 @@ func TestBob(t *testing.T) {
 		GitURL:    "https://github.com/spotlightpa/poor-richard.git",
 		RepoPath:  os.Getenv("REPO_PATH"),
 		BuildPath: buildPath,
-		Stderr:    t.Output(),
-		Stdout:    t.Output(),
 	}
 	if b.RepoPath == "" {
 		tmp := filepath.Join(be.ArtifactDir(), "repo")
 		b.RepoPath = filepath.Join(tmp, "poor-richard")
 		b.CloneAndInstall()
 	}
-	manager := bob.New(t.Context(), b)
+	manager := bob.New(b)
+	t.Cleanup(manager.Close)
 
 	id1 := manager.NewBuild("content/news/2026-01-01-blah.md", `+++
 title = "blah"

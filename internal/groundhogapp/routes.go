@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/url"
 
+	"github.com/spotlightpa/groundhog/internal/bob"
 	"github.com/spotlightpa/groundhog/static"
 )
 
@@ -16,7 +17,7 @@ func (app *appEnv) getViewPreview(w http.ResponseWriter, r *http.Request) http.H
 		return app.replyErr(err)
 	}
 	src := r.Form.Get("zip-source")
-	if _, err := app.svc.FSCache.Get(r.Context(), src); err != nil {
+	if _, err := app.svc.Bob.FileServer(bob.ID(src)); err != nil {
 		return app.replyHTMLErr(err)
 	}
 	app.sessionManager.Put(r.Context(), "zip-source", src)
@@ -30,12 +31,12 @@ func (app *appEnv) getOther(w http.ResponseWriter, r *http.Request) http.Handler
 	if src == "" {
 		return http.HandlerFunc(app.notFound)
 	}
-	fsys, err := app.svc.FSCache.Get(r.Context(), src)
-	if err != nil {
+	if h, err := app.svc.Bob.FileServer(bob.ID(src)); err != nil {
 		return app.replyHTMLErr(err)
+	} else {
+		w.Header().Set("Cache-Control", "private")
+		return h
 	}
-	w.Header().Set("Cache-Control", "private")
-	return http.FileServerFS(fsys)
 }
 
 func (app *appEnv) notFound(w http.ResponseWriter, r *http.Request) {

@@ -1,13 +1,11 @@
 package groundhogapp
 
 import (
-	"io/fs"
-
 	"github.com/earthboundkid/hmacsig"
-	"github.com/spotlightpa/groundhog/internal/sfcache"
+	"github.com/spotlightpa/groundhog/internal/bob"
 )
 
 type Services struct {
-	Signer  hmacsig.Signer
-	FSCache *sfcache.Cache[fs.FS]
+	Signer hmacsig.Signer
+	Bob    *bob.Bob
 }

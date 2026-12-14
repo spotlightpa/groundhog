@@ -15,12 +15,9 @@ func TestClone(t *testing.T) {
 	b := bob.Builder{
 		GitURL:   "http://github.com/spotlightpa/poor-richard.git/",
 		RepoPath: temp,
-		Stderr:   t.Output(),
-		Stdout:   t.Output(),
 	}
-	be.
-		NilError(b.CloneAndInstall()).
-		OK(os.Stat(filepath.Join(temp, "README.md")))
+	be.OK(b.CloneAndInstall())
+	be.OK(os.Stat(filepath.Join(temp, "README.md")))
 }
 
 func TestBuild(t *testing.T) {
@@ -34,12 +31,9 @@ func TestBuild(t *testing.T) {
 	b := bob.Builder{
 		RepoPath:  repoPath,
 		BuildPath: buildPath,
-		Stderr:    t.Output(),
-		Stdout:    t.Output(),
 	}
-	be.
-		NilError(b.Build("abc123", "content/news/2026-01-01-blah.md",
-			`+++
+	be.OK(b.Build("abc123", "content/news/2026-01-01-blah.md",
+		`+++
 title = "blah"
 +++
 

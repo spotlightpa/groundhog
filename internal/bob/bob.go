@@ -3,6 +3,9 @@ package bob
 import (
 	"context"
 	crand "crypto/rand"
+	"net/http"
+	"os"
+	"path/filepath"
 
 	lru "github.com/hashicorp/golang-lru/v2"
 )
@@ -34,8 +37,8 @@ type Bob struct {
 	builder  *Builder
 }
 
-func New(ctx context.Context, builder *Builder) *Bob {
-	ctx, cancel := context.WithCancel(ctx)
+func New(builder *Builder) *Bob {
+	ctx, cancel := context.WithCancel(context.Background())
 	b := &Bob{
 		newbuild: make(chan argschan, 1),
 		status:   make(chan statuschan),
@@ -70,7 +73,9 @@ func (bob *Bob) bob() {
 			syncqueue = syncqueue[1:]
 		case in := <-bob.newbuild:
 			syncqueue = append(syncqueue, func() {
-				m.Add(in.ID, bob.builder.Build(in.ID, in.Path, in.Data))
+				// TODO handle output
+				_, err := bob.builder.Build(in.ID, in.Path, in.Data)
+				m.Add(in.ID, err)
 			})
 		case idstatus := <-bob.status:
 			err, ok := m.Get(idstatus.ID)
@@ -95,4 +100,13 @@ func (bob *Bob) Status(id ID) Status {
 
 func (bob *Bob) Close() {
 	bob.cancel()
+}
+
+func (bob *Bob) FileServer(id ID) (http.Handler, error) {
+	publicpath := filepath.Join(bob.builder.BuildPath, string(id), "public")
+	r, err := os.OpenRoot(publicpath)
+	if err != nil {
+		return nil, err
+	}
+	return http.FileServerFS(r.FS()), nil
 }

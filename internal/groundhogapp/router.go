@@ -31,6 +31,7 @@ func (app *appEnv) routes() http.Handler {
 		Control(mux, "GET /", app.getOther).
 		Control(mux, "GET /_groundhog/healthcheck", app.healthcheck).
 		Control(mux, "GET /_groundhog/view-preview", app.getViewPreview)
+	// todo: redirect feeds/most-popular-items.json
 
 	// Register static files
 	var fsys fs.FS = static.FS

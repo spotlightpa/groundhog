@@ -1,17 +1,18 @@
 package groundhogapp_test
 
 import (
-	"io/fs"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/earthboundkid/assert"
 	"github.com/earthboundkid/hmacsig"
 	"github.com/gophertools/requests/v2"
 	"github.com/gophertools/requests/v2/reqtest"
+	"github.com/spotlightpa/groundhog/internal/bob"
 	"github.com/spotlightpa/groundhog/internal/groundhogapp"
-	"github.com/spotlightpa/groundhog/internal/sfcache"
 )
 
 // newTestServer starts an httptest.Server backed by svc.
@@ -24,9 +25,21 @@ func newTestServer(t *testing.T, svc *groundhogapp.Services) *requests.Builder {
 }
 
 func TestRouter(t *testing.T) {
+	b := &bob.Builder{
+		GitURL:    "https://github.com/spotlightpa/poor-richard.git",
+		RepoPath:  os.Getenv("REPO_PATH"),
+		BuildPath: filepath.Join(t.ArtifactDir(), "build"),
+	}
+	if b.RepoPath == "" {
+		tmp := filepath.Join(t.ArtifactDir(), "repo")
+		b.RepoPath = filepath.Join(tmp, "poor-richard")
+		assert.FailsNow(t).OK(b.CloneAndInstall())
+	}
+	manager := bob.New(b)
+	t.Cleanup(manager.Close)
 	rb := newTestServer(t, &groundhogapp.Services{
-		Signer:  hmacsig.NewSigner("abc123"),
-		FSCache: sfcache.New[fs.FS](10, nil),
+		Signer: hmacsig.NewSigner("abc123"),
+		Bob:    bob.New(b),
 	})
 	assert.Run(t, "has 404 page", func(be assert.TB) {
 		m := make(http.Header)
