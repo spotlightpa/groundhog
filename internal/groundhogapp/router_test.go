@@ -30,7 +30,9 @@ func TestRouter(t *testing.T) {
 	if b.RepoPath == "" {
 		tmp := filepath.Join(t.ArtifactDir(), "repo")
 		b.RepoPath = filepath.Join(tmp, "poor-richard")
-		assert.FailsNow(t).OK(b.CloneAndInstall(t.Context()))
+		if b, err := b.CloneAndInstall(t.Context()); err != nil {
+			t.Fatalf("Failed cloning: %s", b)
+		}
 	}
 	manager := bob.New(t.Context(), b)
 	signer := hmacsig.NewSigner("abc123")

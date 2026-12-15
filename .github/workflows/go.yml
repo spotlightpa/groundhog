@@ -11,10 +11,11 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "stable"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "lts/*"
-          cache: yarn
+      - name: Prime yarn cache
+        run: GIT_URL=https://github.com/spotlightpa/poor-richard.git/ REPO_DIR=$(mktemp -d) ./internal/bob/clone-and-install.sh
       - name: Download modules
         run: go mod download
       - name: Check go.mod
