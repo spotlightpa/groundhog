@@ -11,6 +11,10 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "stable"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+          cache: yarn
       - name: Download modules
         run: go mod download
       - name: Check go.mod
