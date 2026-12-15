@@ -3,26 +3,23 @@ package groundhogapp_test
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/earthboundkid/assert"
 	"github.com/earthboundkid/hmacsig"
+	"github.com/earthboundkid/xhtml"
 	"github.com/gophertools/requests/v2"
+	"github.com/gophertools/requests/v2/reqhtml"
 	"github.com/gophertools/requests/v2/reqtest"
 	"github.com/spotlightpa/groundhog/internal/bob"
 	"github.com/spotlightpa/groundhog/internal/groundhogapp"
+	"golang.org/x/net/html"
+	"golang.org/x/net/html/atom"
 )
-
-// newTestServer starts an httptest.Server backed by svc.
-// It registers cleanup and returns a *requests.Builder
-// pre-configured with the server's base URL.
-func newTestServer(t *testing.T, svc *groundhogapp.Services) *requests.Builder {
-	t.Helper()
-	return requests.
-		New(reqtest.Server(httptest.NewTestServer(t, groundhogapp.NewHandler(svc))))
-}
 
 func TestRouter(t *testing.T) {
 	b := &bob.Builder{
@@ -33,14 +30,17 @@ func TestRouter(t *testing.T) {
 	if b.RepoPath == "" {
 		tmp := filepath.Join(t.ArtifactDir(), "repo")
 		b.RepoPath = filepath.Join(tmp, "poor-richard")
-		assert.FailsNow(t).OK(b.CloneAndInstall())
+		assert.FailsNow(t).OK(b.CloneAndInstall(t.Context()))
 	}
-	manager := bob.New(b)
-	t.Cleanup(manager.Close)
-	rb := newTestServer(t, &groundhogapp.Services{
-		Signer: hmacsig.NewSigner("abc123"),
-		Bob:    bob.New(b),
-	})
+	manager := bob.New(t.Context(), b)
+	signer := hmacsig.NewSigner("abc123")
+
+	srv := httptest.NewTestServer(t, groundhogapp.NewHandler(&groundhogapp.Services{
+		Signer: signer,
+		Bob:    manager,
+	}))
+	rb := requests.New(reqtest.Server(srv))
+
 	assert.Run(t, "has 404 page", func(be assert.TB) {
 		m := make(http.Header)
 		be.NilError(rb.
@@ -59,5 +59,90 @@ func TestRouter(t *testing.T) {
 			ToHeaders(m).
 			Fetch(be.Context())).
 			Match(m.Get("Content-Type"), "icon")
+	}).Run("fails unsigned postCreatePreview", func(be assert.TB) {
+		be.NilError(rb.
+			Clone().
+			Path("/_groundhog/create-preview").
+			Post().
+			CheckStatus(http.StatusUnauthorized).
+			Fetch(be.Context()))
+	}).Run("signed but bad postCreatePreview", func(be assert.TB) {
+		be.NilError(rb.
+			Clone().
+			Path("/_groundhog/create-preview").
+			BodyBytes([]byte(signer.Sign(hmacsig.NewMessage(time.Now())))).
+			CheckStatus(http.StatusBadRequest).
+			Fetch(be.Context()))
+	}).Run("end to end test", func(be assert.TB) {
+		// Create a preview page
+		var req = struct {
+			Command, Path, Data string
+		}{"CreatePreview", "content/news/2026-01-01-blah.md", `+++
+title = "blah"
++++
+
+content goes here
+`}
+		var rsp struct {
+			Data string `json:"data"`
+		}
+		msg := hmacsig.NewMessage(time.Now())
+		be.NilError(msg.Encode(&req))
+		be.
+			NilError(rb.
+				Clone().
+				Path("/_groundhog/create-preview").
+				BodyBytes([]byte(signer.Sign(msg))).
+				ToJSON(&rsp).
+				Fetch(be.Context())).
+			Truthy(rsp.Data)
+		id := rsp.Data
+		// Ping status until it builds
+		for {
+			var rsp struct {
+				Data bob.Status `json:"data"`
+			}
+			be.
+				NilError(rb.
+					Clone().
+					Path("/_groundhog/preview-status").
+					Param("id", id).
+					ToJSON(&rsp).
+					Fetch(be.Context()))
+			if rsp.Data.Done {
+				break
+			} else {
+				time.Sleep(500 * time.Millisecond)
+			}
+		}
+		// Get redirected by view-preview
+		cl := *srv.Client()
+		cl.CheckRedirect = requests.NoFollow
+		cl.Jar = requests.NewCookieJar()
+		be.NilError(rb.Clone().
+			Client(&cl).
+			Path("/_groundhog/view-preview").
+			Param("id", id).
+			Param("redirect", "/news/2026/01/blah/").
+			CheckStatus(http.StatusFound).
+			Fetch(be.Context()))
+		// Actual preview should load
+		var doc html.Node
+		be.NilError(rb.Clone().
+			Client(&cl).
+			Path("/news/2026/01/blah/").
+			Handle(reqhtml.To(&doc)).
+			Fetch(be.Context()))
+		// Preview has working CSS
+		link := xhtml.Select(&doc, xhtml.WithAtom(atom.Link).
+			And(xhtml.WithAttr("rel", "stylesheet")).
+			And(xhtml.WithAttrKey("href")))
+		href := xhtml.Attr(link, "href")
+		be.Truthy(link).Truthy(href)
+		cssURL := be.OK(be.OK(url.Parse(srv.URL)).Parse(href))
+		be.NilError(rb.Clone().
+			Client(&cl).
+			Path(cssURL.Path).
+			Fetch(be.Context()))
 	})
 }

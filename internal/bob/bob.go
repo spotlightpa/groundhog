@@ -11,11 +11,9 @@ import (
 )
 
 type Status struct {
-	Done  bool
-	Error error
+	Done  bool  `json:"done"`
+	Error error `json:"error"`
 }
-
-type task func() error
 
 type argschan struct {
 	ID   ID
@@ -37,8 +35,8 @@ type Bob struct {
 	builder  *Builder
 }
 
-func New(builder *Builder) *Bob {
-	ctx, cancel := context.WithCancel(context.Background())
+func New(ctx context.Context, builder *Builder) *Bob {
+	ctx, cancel := context.WithCancel(ctx)
 	b := &Bob{
 		newbuild: make(chan argschan, 1),
 		status:   make(chan statuschan),
@@ -74,7 +72,7 @@ func (bob *Bob) bob() {
 		case in := <-bob.newbuild:
 			syncqueue = append(syncqueue, func() {
 				// TODO handle output
-				_, err := bob.builder.Build(in.ID, in.Path, in.Data)
+				_, err := bob.builder.Build(bob.ctx, in.ID, in.Path, in.Data)
 				m.Add(in.ID, err)
 			})
 		case idstatus := <-bob.status:
@@ -103,10 +101,13 @@ func (bob *Bob) Close() {
 }
 
 func (bob *Bob) FileServer(id ID) (http.Handler, error) {
-	publicpath := filepath.Join(bob.builder.BuildPath, string(id), "public")
-	r, err := os.OpenRoot(publicpath)
+	buildRoot, err := os.OpenRoot(bob.builder.BuildPath)
 	if err != nil {
 		return nil, err
 	}
-	return http.FileServerFS(r.FS()), nil
+	public, err := buildRoot.OpenRoot(filepath.Join(string(id), "public"))
+	if err != nil {
+		return nil, err
+	}
+	return http.FileServerFS(public.FS()), nil
 }

@@ -7,6 +7,7 @@ import (
 	jsonv2 "encoding/json/v2"
 	"fmt"
 	"io"
+	"mime"
 	"net/http"
 	"time"
 
@@ -50,7 +51,7 @@ func versionMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-type jsonData struct {
+type JSONResponse struct {
 	StatusCode int                 `json:"statuscode"`
 	Status     string              `json:"status"`
 	Data       any                 `json:"data,omitzero"`
@@ -58,7 +59,7 @@ type jsonData struct {
 	Details    map[string][]string `json:"details,omitzero"`
 }
 
-func (app *appEnv) writeJSON(w http.ResponseWriter, r *http.Request, obj jsonData) {
+func (app *appEnv) writeJSON(w http.ResponseWriter, r *http.Request, obj JSONResponse) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(obj.StatusCode)
 	obj.Status = http.StatusText(obj.StatusCode)
@@ -76,17 +77,17 @@ func (app *appEnv) writeJSON(w http.ResponseWriter, r *http.Request, obj jsonDat
 
 func (app *appEnv) replyJSON(data any) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		app.writeJSON(w, r, jsonData{
+		app.writeJSON(w, r, JSONResponse{
 			Data:       data,
 			StatusCode: http.StatusOK,
 		})
 	})
 }
 
-func (app *appEnv) replyErr(err error) http.Handler {
+func (app *appEnv) replyJSONErr(err error) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		app.logErr(r.Context(), err)
-		app.writeJSON(w, r, jsonData{
+		app.writeJSON(w, r, JSONResponse{
 			StatusCode: resperr.StatusCode(err),
 			Error:      resperr.UserMessage(err),
 			Details:    resperr.ValidationErrors(err),
@@ -135,4 +136,17 @@ func (app *appEnv) replyHTMLErr(err error) http.HandlerFunc {
 		}
 		app.writeHTML(w, r, code, buf.Bytes())
 	}
+}
+
+func (app *appEnv) readJSON(r *http.Request, dst any) error {
+	if ct := r.Header.Get("Content-Type"); ct != "" {
+		value, _, _ := mime.ParseMediaType(ct)
+		if value != "application/json" {
+			return resperr.New(http.StatusUnsupportedMediaType,
+				"request Content-Type must be application/json; got %s",
+				ct)
+		}
+	}
+
+	return jsonv2.UnmarshalRead(r.Body, dst)
 }

@@ -22,9 +22,9 @@ func TestBob(t *testing.T) {
 	if b.RepoPath == "" {
 		tmp := filepath.Join(be.ArtifactDir(), "repo")
 		b.RepoPath = filepath.Join(tmp, "poor-richard")
-		b.CloneAndInstall()
+		b.CloneAndInstall(t.Context())
 	}
-	manager := bob.New(b)
+	manager := bob.New(t.Context(), b)
 	t.Cleanup(manager.Close)
 
 	id1 := manager.NewBuild("content/news/2026-01-01-blah.md", `+++

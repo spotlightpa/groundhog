@@ -1,6 +1,7 @@
 package groundhogapp
 
 import (
+	"context"
 	"flag"
 	"os"
 	"path/filepath"
@@ -30,7 +31,7 @@ func AddFlags(fl *flag.FlagSet) func() *Services {
 
 		return &Services{
 			Signer: hmacsig.NewSigner(*secret),
-			Bob:    bob.New(&builder),
+			Bob:    bob.New(context.Background(), &builder),
 		}
 	}
 }

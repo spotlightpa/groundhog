@@ -1,6 +1,7 @@
 package bob
 
 import (
+	"context"
 	_ "embed"
 	"fmt"
 	"os"
@@ -17,8 +18,8 @@ type Builder struct {
 //go:embed clone-and-install.sh
 var cloneAndInstallScript string
 
-func (b *Builder) CloneAndInstall() ([]byte, error) {
-	cmd := exec.Command("sh", "-c", cloneAndInstallScript)
+func (b *Builder) CloneAndInstall(ctx context.Context) ([]byte, error) {
+	cmd := exec.CommandContext(ctx, "sh", "-c", cloneAndInstallScript)
 	cmd.Env = append(os.Environ(), "GIT_URL="+b.GitURL, "REPO_DIR="+b.RepoPath)
 	return cmd.CombinedOutput()
 }
@@ -26,7 +27,7 @@ func (b *Builder) CloneAndInstall() ([]byte, error) {
 //go:embed pull-and-build.sh
 var pullAndBuildScript string
 
-func (b *Builder) Build(id ID, path, data string) ([]byte, error) {
+func (b *Builder) Build(ctx context.Context, id ID, path, data string) ([]byte, error) {
 	buildDir, err := filepath.Abs(filepath.Join(b.BuildPath, string(id)))
 	if err != nil {
 		return nil, fmt.Errorf("Build abspath: %w", err)
@@ -37,7 +38,7 @@ func (b *Builder) Build(id ID, path, data string) ([]byte, error) {
 	if err := os.WriteFile(filepath.Join(buildDir, path), []byte(data), 0644); err != nil {
 		return nil, fmt.Errorf("Build write data: %w", err)
 	}
-	cmd := exec.Command("sh", "-c", pullAndBuildScript)
+	cmd := exec.CommandContext(ctx, "sh", "-c", pullAndBuildScript)
 	cmd.Env = append(os.Environ(), "REPO_DIR="+b.RepoPath, "BUILD_DIR="+buildDir)
 	cmd.Dir = b.RepoPath
 	return cmd.CombinedOutput()

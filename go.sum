@@ -4,6 +4,8 @@ github.com/carlmjohnson/requests v0.26.1 h1:kFt5j1XsynNKoladW2qJdP9S+UdigvGLW+53
 github.com/carlmjohnson/requests v0.26.1/go.mod h1:qMGUsG9/8MbvYRMGwvMBVSQQmRswVcVMAzexVyy038g=
 github.com/earthboundkid/assert v0.26.8 h1:zlWzwjODYqkK8A400NRTc49grEPOfEIrlcZgWenbuX8=
 github.com/earthboundkid/assert v0.26.8/go.mod h1:vctZ82uDOVsYzYb4NP94i/+QRzfJKM2UoNjoehSHODI=
+github.com/earthboundkid/deque/v2 v2.24.2 h1:U0vh6utzBx922tezr53ryt2tOIJ1GUKMABmYpxCgV48=
+github.com/earthboundkid/deque/v2 v2.24.2/go.mod h1:k/HnjdCUwuMdqNzbS2exS37GEXJBzHSpNBVppL/nEHg=
 github.com/earthboundkid/flagx/v2 v2.26.1 h1:Q9sMXz2Shbq7ApT6HhhJd0SPg8wzOVlyABeZAm9CWSo=
 github.com/earthboundkid/flagx/v2 v2.26.1/go.mod h1:qoVYod2GY+6ocjPBEVtm1h3L09Qqwx8deJAzLBpHLOs=
 github.com/earthboundkid/hmacsig v0.26.1 h1:+54bSRq4QJmQtoKYUg3zilrX/185zKv2amuvb2WVZQQ=
@@ -14,6 +16,8 @@ github.com/earthboundkid/resperr/v2 v2.26.1 h1:zR4uT98CRMm73AcKFv5i7YzjCeyq8qvtm
 github.com/earthboundkid/resperr/v2 v2.26.1/go.mod h1:ZaWdbZwIPpB431O3UitOHURny3DJFJ5HmWjyNtr/JN8=
 github.com/earthboundkid/versioninfo/v2 v2.24.1 h1:SJTMHaoUx3GzjjnUO1QzP3ZXK6Ee/nbWyCm58eY3oUg=
 github.com/earthboundkid/versioninfo/v2 v2.24.1/go.mod h1:VcWEooDEuyUJnMfbdTh0uFN4cfEIg+kHMuWB2CDCLjw=
+github.com/earthboundkid/xhtml v0.26.4 h1:56+BKukGYNt2v4Mk3IiXFNSXXn+yYtsG4ds+0OuLJFE=
+github.com/earthboundkid/xhtml v0.26.4/go.mod h1:ZDnFQasHQe7FCSL/hqU/2yUpFMz56PEqhnzKo/KsdL4=
 github.com/getsentry/sentry-go v0.50.0 h1:gkO59rn/i0RCAXUUTflC5QVbTQGPXbaFabs2olVzc9g=
 github.com/getsentry/sentry-go v0.50.0/go.mod h1:+xsDuN+SoRN/xfs1hdq78wnrE3omIZf+FCuh9FOW1C8=
 github.com/go-chi/chi/v5 v5.5.0 h1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=
@@ -38,8 +42,6 @@ go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=
 go.yaml.in/yaml/v3 v3.0.5/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
 golang.org/x/net v0.63.0 h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=
 golang.org/x/net v0.63.0/go.mod h1:15JLg3IX1bLjHK264EZQEbIpTiR/KVLuo9CTRWd0pig=
-golang.org/x/sync v0.25.0 h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=
-golang.org/x/sync v0.25.0/go.mod h1:sUUOizhqBxiL6pEWpqNLUiaJn1ShEbZ6BBqskPbjZm0=
 golang.org/x/sys v0.50.0 h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=
 golang.org/x/sys v0.50.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
 golang.org/x/text v0.44.0 h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=

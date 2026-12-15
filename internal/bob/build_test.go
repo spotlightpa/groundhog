@@ -16,7 +16,7 @@ func TestClone(t *testing.T) {
 		GitURL:   "http://github.com/spotlightpa/poor-richard.git/",
 		RepoPath: temp,
 	}
-	be.OK(b.CloneAndInstall())
+	be.OK(b.CloneAndInstall(t.Context()))
 	be.OK(os.Stat(filepath.Join(temp, "README.md")))
 }
 
@@ -32,7 +32,7 @@ func TestBuild(t *testing.T) {
 		RepoPath:  repoPath,
 		BuildPath: buildPath,
 	}
-	be.OK(b.Build("abc123", "content/news/2026-01-01-blah.md",
+	be.OK(b.Build(t.Context(), "abc123", "content/news/2026-01-01-blah.md",
 		`+++
 title = "blah"
 +++
