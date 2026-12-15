@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <!-- Badge -->
+  <circle cx="400" cy="400" r="370" fill="#000" stroke="#000" stroke-width="16"/>
+  <!-- Ears -->
+  <circle cx="230" cy="250" r="78" fill="#8a5a36" stroke="#c68b59" stroke-width="14"/>
+  <circle cx="570" cy="250" r="78" fill="#8a5a36" stroke="#c68b59" stroke-width="14"/>
+  <circle cx="232" cy="254" r="38" fill="#e9b9a0"/>
+  <circle cx="568" cy="254" r="38" fill="#e9b9a0"/>
+  <!-- Head -->
+  <ellipse cx="400" cy="420" rx="270" ry="235" fill="#a8703f" stroke="#c68b59" stroke-width="16"/>
+  <!-- Muzzle -->
+  <ellipse cx="400" cy="500" rx="160" ry="120" fill="#e8c9a0" stroke="#3b2a20" stroke-width="14"/>
+  <!-- Eyes -->
+  <circle cx="320" cy="370" r="46" fill="#fff" stroke="#3b2a20" stroke-width="12"/>
+  <circle cx="480" cy="370" r="46" fill="#fff" stroke="#3b2a20" stroke-width="12"/>
+  <circle cx="330" cy="378" r="21" fill="#3b2a20"/>
+  <circle cx="470" cy="378" r="21" fill="#3b2a20"/>
+  <circle cx="338" cy="370" r="7" fill="#fff"/>
+  <circle cx="478" cy="370" r="7" fill="#fff"/>
+  <!-- Nose -->
+  <path d="M355 455 Q400 425 445 455 Q445 495 400 505 Q355 495 355 455 Z" fill="#3b2a20"/>
+  <ellipse cx="385" cy="458" rx="14" ry="6" fill="#fff" opacity=".35"/>
+  <!-- Teeth (fill clipped to mouth curve, open top) -->
+  <clipPath id="belowMouth"><path d="M340 535 Q370 560 400 530 Q430 560 460 535 L460 700 L340 700 Z"/></clipPath>
+  <rect x="377" y="520" width="46" height="77" fill="#fff" clip-path="url(#belowMouth)"/>
+  <path d="M377 540 L377 588 Q377 597 386 597 L414 597 Q423 597 423 588 L423 540 M400 535 L400 597" fill="none" stroke="#3b2a20" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#belowMouth)"/>
+  <!-- Mouth -->
+  <path d="M340 535 Q370 560 400 530 Q430 560 460 535" fill="none" stroke="#3b2a20" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Whiskers -->
+  <g stroke="#3b2a20" stroke-width="9" stroke-linecap="round">
+    <line x1="332" y1="470" x2="262" y2="448"/>
+    <line x1="330" y1="492" x2="255" y2="492"/>
+    <line x1="332" y1="514" x2="262" y2="536"/>
+    <line x1="468" y1="470" x2="538" y2="448"/>
+    <line x1="470" y1="492" x2="545" y2="492"/>
+    <line x1="468" y1="514" x2="538" y2="536"/>
+  </g></svg>
