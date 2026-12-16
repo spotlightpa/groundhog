@@ -16,6 +16,10 @@ jobs:
           node-version: "lts/*"
       - name: Prime yarn cache
         run: GIT_URL=https://github.com/spotlightpa/poor-richard.git/ REPO_DIR=$(mktemp -d) ./internal/bob/clone-and-install.sh
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: 'latest'
       - name: Download modules
         run: go mod download
       - name: Check go.mod
