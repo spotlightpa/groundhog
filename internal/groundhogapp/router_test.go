@@ -100,9 +100,13 @@ content goes here
 			Truthy(rsp.Data)
 		id := rsp.Data
 		// Ping status until it builds
+		start := time.Now()
 		for {
 			var rsp struct {
-				Data bob.Status `json:"data"`
+				Data struct {
+					Done  bool   `json:"done"`
+					Error string `json:"error"`
+				} `json:"data"`
 			}
 			be.
 				NilError(rb.
@@ -110,7 +114,9 @@ content goes here
 					Path("/_groundhog/preview-status").
 					Param("id", id).
 					ToJSON(&rsp).
-					Fetch(be.Context()))
+					Fetch(be.Context())).
+				Falsey(rsp.Data.Error).
+				True(time.Since(start) < 30*time.Second)
 			if rsp.Data.Done {
 				break
 			} else {

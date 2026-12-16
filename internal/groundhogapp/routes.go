@@ -43,7 +43,15 @@ func (app *appEnv) getPreviewStatus(w http.ResponseWriter, r *http.Request) http
 	}
 	id := r.Form.Get("id")
 	status := app.svc.Bob.Status(bob.ID(id))
-	return app.replyJSON(status)
+	var err string
+	if status.Error != nil {
+		err = status.Error.Error()
+		app.logErr(r.Context(), status.Error)
+	}
+	return app.replyJSON(struct {
+		Done  bool   `json:"done"`
+		Error string `json:"error"`
+	}{status.Done, err})
 }
 
 func (app *appEnv) getViewPreview(w http.ResponseWriter, r *http.Request) http.Handler {

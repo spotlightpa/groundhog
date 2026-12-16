@@ -11,8 +11,8 @@ import (
 )
 
 type Status struct {
-	Done  bool  `json:"done"`
-	Error error `json:"error"`
+	Done  bool
+	Error error
 }
 
 type argschan struct {
