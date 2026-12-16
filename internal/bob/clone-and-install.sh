@@ -1,3 +1,4 @@
+#!/bin/sh
 set -eux
 
 echo "GIT_URL: $GIT_URL REPO_DIR: $REPO_DIR"
