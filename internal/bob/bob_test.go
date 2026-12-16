@@ -12,18 +12,7 @@ import (
 
 func TestBob(t *testing.T) {
 	be := assert.FailsNow(t)
-	buildPath := filepath.Join(be.ArtifactDir(), "build")
-
-	b := &bob.Builder{
-		GitURL:    "https://github.com/spotlightpa/poor-richard.git",
-		RepoPath:  os.Getenv("REPO_PATH"),
-		BuildPath: buildPath,
-	}
-	if b.RepoPath == "" {
-		tmp := filepath.Join(be.ArtifactDir(), "repo")
-		b.RepoPath = filepath.Join(tmp, "poor-richard")
-		b.CloneAndInstall(t.Context())
-	}
+	b := bob.GetTestBuilder(t)
 	manager := bob.New(t.Context(), b)
 	t.Cleanup(manager.Close)
 
@@ -48,10 +37,10 @@ content goes here
 		status = manager.Status(id1)
 	}
 	be.NilError(status.Error)
-	be.OK(os.Stat(filepath.Join(buildPath, string(id1), "public", "news", "2026", "01", "blah", "index.html")))
+	be.OK(os.Stat(filepath.Join(b.BuildPath, string(id1), "public", "news", "2026", "01", "blah", "index.html")))
 
 	status = manager.Status(id2)
-	be.NotOK(os.Stat(filepath.Join(buildPath, string(id2), "public", "news", "2026", "01", "blah", "index.html")))
+	be.NotOK(os.Stat(filepath.Join(b.BuildPath, string(id2), "public", "news", "2026", "01", "blah", "index.html")))
 	for {
 		if status.Done {
 			break
@@ -60,6 +49,5 @@ content goes here
 		status = manager.Status(id2)
 	}
 	be.NilError(status.Error)
-	be.OK(os.Stat(filepath.Join(buildPath, string(id2), "public", "news", "2026", "01", "blah", "index.html")))
-
+	be.OK(os.Stat(filepath.Join(b.BuildPath, string(id2), "public", "news", "2026", "01", "blah", "index.html")))
 }
