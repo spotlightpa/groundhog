@@ -1,10 +1,8 @@
 package groundhogapp
 
 import (
-	"io"
 	"net/http"
 	"net/url"
-	"time"
 
 	"github.com/earthboundkid/resperr/v2"
 	"github.com/spotlightpa/groundhog/internal/bob"
@@ -19,16 +17,9 @@ func (app *appEnv) postCreatePreview(w http.ResponseWriter, r *http.Request) htt
 	var req struct {
 		Command, Path, Data string
 	}
-	body, err := io.ReadAll(r.Body)
-	if err != nil {
+
+	if err := app.readSignedGOB(r, &req); err != nil {
 		return app.replyJSONErr(err)
-	}
-	msg, err := app.svc.Signer.Verify(time.Now(), string(body))
-	if err != nil {
-		return app.replyJSONErr(resperr.E{S: http.StatusUnauthorized, E: err})
-	}
-	if err := msg.Decode(&req); err != nil {
-		return app.replyJSONErr(resperr.E{S: http.StatusBadRequest, E: err})
 	}
 	if req.Command != "CreatePreview" {
 		return app.replyJSONErr(resperr.E{M: "Invalid command"})

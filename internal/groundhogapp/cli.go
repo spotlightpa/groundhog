@@ -50,7 +50,7 @@ Options:
 		fl.PrintDefaults()
 	}
 	fl.StringVar(&app.addr, "addr", ":1249", "specify an address to listen on")
-	fl.StringVar(&app.env, "env", "dev", "")
+	fl.StringVar(&app.env, "env", "prod", "")
 	sentryDSN := fl.String("sentry-dsn", "", "DSN `pseudo-URL` for Sentry")
 	svcConfig := AddFlags(fl)
 	if err := fl.Parse(args); err != nil {

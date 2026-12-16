@@ -150,3 +150,21 @@ func (app *appEnv) readJSON(r *http.Request, dst any) error {
 
 	return jsonv2.UnmarshalRead(r.Body, dst)
 }
+
+func (app *appEnv) readSignedGOB(r *http.Request, obj any) error {
+	if !app.isProd() {
+		return app.readJSON(r, obj)
+	}
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		return err
+	}
+	msg, err := app.svc.Signer.Verify(time.Now(), string(body))
+	if err != nil {
+		return resperr.E{S: http.StatusUnauthorized, E: err}
+	}
+	if err := msg.Decode(obj); err != nil {
+		return resperr.E{S: http.StatusBadRequest, E: err}
+	}
+	return nil
+}
