@@ -152,7 +152,7 @@ func (app *appEnv) readJSON(r *http.Request, dst any) error {
 }
 
 func (app *appEnv) readSignedGOB(r *http.Request, obj any) error {
-	if !app.isProd() {
+	if app.isDev() {
 		return app.readJSON(r, obj)
 	}
 	body, err := io.ReadAll(r.Body)

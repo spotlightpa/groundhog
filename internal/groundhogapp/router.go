@@ -12,7 +12,7 @@ import (
 
 // NewHandler builds an http.Handler for use in tests.
 func NewHandler(svc *Services) http.Handler {
-	app := &appEnv{svc: svc, env: "prod"}
+	app := &appEnv{svc: svc, env: "test"}
 	return app.routes()
 }
 

@@ -76,7 +76,7 @@ type appEnv struct {
 }
 
 func (app *appEnv) Exec() (err error) {
-	logger.Print("starting")
+	logger.Printf("starting with env %s", app.env)
 	srv := http.Server{
 		Handler:  app.routes(),
 		ErrorLog: logger,
@@ -120,4 +120,12 @@ func (app *appEnv) initSentry(dsn string) error {
 
 func (app *appEnv) isProd() bool {
 	return strings.EqualFold(app.env, "prod")
+}
+
+func (app *appEnv) isTest() bool {
+	return strings.EqualFold(app.env, "test")
+}
+
+func (app *appEnv) isDev() bool {
+	return !app.isTest() && !app.isProd()
 }

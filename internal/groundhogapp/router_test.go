@@ -41,6 +41,7 @@ func TestRouter(t *testing.T) {
 		Signer: signer,
 		Bob:    manager,
 	}))
+	baseURL := assert.FailsNow(t).OK(url.Parse(srv.URL))
 	rb := requests.New(reqtest.Server(srv))
 
 	assert.Run(t, "has 404 page", func(be assert.TB) {
@@ -127,13 +128,16 @@ content goes here
 		cl := *srv.Client()
 		cl.CheckRedirect = requests.NoFollow
 		cl.Jar = requests.NewCookieJar()
+		m := make(http.Header)
 		be.NilError(rb.Clone().
 			Client(&cl).
 			Path("/_groundhog/view-preview").
 			Param("id", id).
 			Param("redirect", "/news/2026/01/blah/").
+			ToHeaders(m).
 			CheckStatus(http.StatusFound).
-			Fetch(be.Context()))
+			Fetch(be.Context())).
+			Equal(m.Get("Location"), "/news/2026/01/blah/")
 		// Actual preview should load
 		var doc html.Node
 		be.NilError(rb.Clone().
@@ -147,10 +151,15 @@ content goes here
 			And(xhtml.WithAttrKey("href")))
 		href := xhtml.Attr(link, "href")
 		be.Truthy(link).Truthy(href)
-		cssURL := be.OK(be.OK(url.Parse(srv.URL)).Parse(href))
+		cssURL := be.OK(baseURL.Parse(href))
 		be.NilError(rb.Clone().
 			Client(&cl).
 			Path(cssURL.Path).
+			Fetch(be.Context()))
+		// 404 if you don't use the cookie
+		be.NilError(rb.Clone().
+			CheckStatus(http.StatusNotFound).
+			Path("/news/2026/01/blah/").
 			Fetch(be.Context()))
 	})
 }

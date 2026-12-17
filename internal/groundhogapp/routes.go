@@ -54,7 +54,7 @@ func (app *appEnv) getViewPreview(w http.ResponseWriter, r *http.Request) http.H
 		return app.replyHTMLErr(err)
 	}
 	app.sessionManager.Put(r.Context(), "preview-id", id)
-	dst, _ := url.JoinPath("/", r.Form.Get("dst"))
+	dst, _ := url.JoinPath("/", r.Form.Get("redirect"))
 	http.Redirect(w, r, dst, http.StatusFound)
 	return nil
 }
