@@ -28,21 +28,30 @@ func (app *appEnv) postCreatePreview(w http.ResponseWriter, r *http.Request) htt
 	return app.replyJSON(id)
 }
 
-func (app *appEnv) getPreviewStatus(w http.ResponseWriter, r *http.Request) http.Handler {
-	if err := r.ParseForm(); err != nil {
+func (app *appEnv) queryPreviewStatus(w http.ResponseWriter, r *http.Request) http.Handler {
+	var req struct {
+		Command string
+		ID      bob.ID
+	}
+	if err := app.readSignedGOB(r, &req); err != nil {
 		return app.replyJSONErr(err)
 	}
-	id := r.Form.Get("id")
-	status := app.svc.Bob.Status(bob.ID(id))
+	if req.Command != "PreviewStatus" {
+		return app.replyJSONErr(resperr.E{M: "Invalid command"})
+	}
+	logger.Printf("getting status for %q", req.ID)
+	status := app.svc.Bob.Status(req.ID)
 	var err string
 	if status.Error != nil {
 		err = status.Error.Error()
+		logger.Print(status.Log)
 		app.logErr(r.Context(), status.Error)
 	}
 	return app.replyJSON(struct {
 		Done  bool   `json:"done"`
 		Error string `json:"error"`
-	}{status.Done, err})
+		Log   string `json:"log"`
+	}{status.Done, err, status.Log})
 }
 
 func (app *appEnv) getViewPreview(w http.ResponseWriter, r *http.Request) http.Handler {

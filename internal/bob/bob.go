@@ -13,6 +13,7 @@ import (
 type Status struct {
 	Done  bool
 	Error error
+	Log   string
 }
 
 type argschan struct {
@@ -53,7 +54,10 @@ func (bob *Bob) bob() {
 
 	synctasks := make(chan func())
 	var syncqueue []func()
-	m, _ := lru.New[ID, error](100)
+	m, _ := lru.New[ID, struct {
+		error
+		string
+	}](100)
 	go func() {
 		for f := range synctasks {
 			f()
@@ -71,13 +75,15 @@ func (bob *Bob) bob() {
 			syncqueue = syncqueue[1:]
 		case in := <-bob.newbuild:
 			syncqueue = append(syncqueue, func() {
-				// TODO handle output
-				_, err := bob.builder.Build(bob.ctx, in.ID, in.Path, in.Data)
-				m.Add(in.ID, err)
+				log, err := bob.builder.Build(bob.ctx, in.ID, in.Path, in.Data)
+				m.Add(in.ID, struct {
+					error
+					string
+				}{err, string(log)})
 			})
 		case idstatus := <-bob.status:
-			err, ok := m.Get(idstatus.ID)
-			idstatus.status <- Status{ok, err}
+			s, ok := m.Get(idstatus.ID)
+			idstatus.status <- Status{ok, s.error, s.string}
 		case <-bob.ctx.Done():
 			return
 		}

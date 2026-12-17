@@ -103,6 +103,12 @@ content goes here
 		// Ping status until it builds
 		start := time.Now()
 		for {
+			var req = struct {
+				Command string
+				ID      string
+			}{"PreviewStatus", id}
+			msg := hmacsig.NewMessage(time.Now())
+			be.NilError(msg.Encode(&req))
 			var rsp struct {
 				Data struct {
 					Done  bool   `json:"done"`
@@ -112,8 +118,9 @@ content goes here
 			be.
 				NilError(rb.
 					Clone().
+					Method("QUERY").
 					Path("/_groundhog/preview-status").
-					Param("id", id).
+					BodyBytes([]byte(signer.Sign(msg))).
 					ToJSON(&rsp).
 					Fetch(be.Context())).
 				Falsey(rsp.Data.Error).
@@ -161,5 +168,55 @@ content goes here
 			CheckStatus(http.StatusNotFound).
 			Path("/news/2026/01/blah/").
 			Fetch(be.Context()))
+	}).Run("bad end to end test", func(be assert.TB) {
+		// Create a preview page
+		var req = struct {
+			Command, Path, Data string
+		}{"CreatePreview", "content/news/2026-01-01-blah.md", `+++malformed file+++`}
+		var rsp struct {
+			Data string `json:"data"`
+		}
+		msg := hmacsig.NewMessage(time.Now())
+		be.NilError(msg.Encode(&req))
+		be.
+			NilError(rb.
+				Clone().
+				Path("/_groundhog/create-preview").
+				BodyBytes([]byte(signer.Sign(msg))).
+				ToJSON(&rsp).
+				Fetch(be.Context())).
+			Truthy(rsp.Data)
+		id := rsp.Data
+		// Ping status until it builds
+		start := time.Now()
+		for {
+			var req = struct {
+				Command string
+				ID      string
+			}{"PreviewStatus", id}
+			msg := hmacsig.NewMessage(time.Now())
+			be.NilError(msg.Encode(&req))
+			var rsp struct {
+				Data struct {
+					Done  bool   `json:"done"`
+					Error string `json:"error"`
+				} `json:"data"`
+			}
+			be.
+				NilError(rb.
+					Clone().
+					Method("QUERY").
+					Path("/_groundhog/preview-status").
+					BodyBytes([]byte(signer.Sign(msg))).
+					ToJSON(&rsp).
+					Fetch(be.Context())).
+				True(time.Since(start) < 30*time.Second)
+			if rsp.Data.Done {
+				be.Truthy(rsp.Data.Error)
+				break
+			} else {
+				time.Sleep(500 * time.Millisecond)
+			}
+		}
 	})
 }
