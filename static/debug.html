@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Form</title>
+</head>
+
+<body>
+    <div style="max-width: 80ch; margin-inline: auto; margin-block: 2rem;">
+        <form action="/_groundhog/create-preview" data-method="POST"
+            style="display: flex; flex-direction: column; gap: 1rem;">
+            <input type="hidden" name="Command" value="CreatePreview">
+            <input name="Path" placeholder="Path">
+            <textarea name="Data">Data</textarea>
+            <button type="submit">Create Preview</button>
+            <output style="white-space: pre;"></output>
+        </form>
+
+        <form action="/_groundhog/preview-status" data-method="QUERY"
+            style="display: flex; flex-direction: column; gap: 1rem; margin-top: 4rem;">
+            <input type="hidden" name="Command" value="PreviewStatus">
+            <input name="id" placeholder="ID">
+            <button type="submit">Preview Status</button>
+            <output style="white-space: pre;"></output>
+        </form>
+
+        <form data-iframe="1" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 4rem;">
+            <input name="id" placeholder="ID">
+            <button type="submit">Preview</button>
+            <iframe src=""></iframe>
+        </form>
+    </div>
+
+    <script>
+        for (let el of document.querySelectorAll('form')) {
+            el.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const form = e.target;
+                if (!form.dataset.iframe) {
+                    const res = await fetch(form.action, {
+                        method: el.dataset.method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(Object.fromEntries(new FormData(form)))
+                    });
+                    el.querySelector("output").value += "\n" + `${res.status}`+ "\n\n" + `${await res.text()}`;
+                } else {
+                    let iframe = form.querySelector('iframe');
+                    let id = new FormData(form).get("id");
+                    iframe.src = `/_groundhog/view-preview?id=${id}&redirect=/news/`;
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

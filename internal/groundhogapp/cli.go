@@ -51,6 +51,7 @@ Options:
 	}
 	fl.StringVar(&app.addr, "addr", ":1249", "specify an address to listen on")
 	fl.StringVar(&app.env, "env", "prod", "")
+	fl.StringVar(&app.staticPath, "static-path", "./static", "`path` for static folder")
 	sentryDSN := fl.String("sentry-dsn", "", "DSN `pseudo-URL` for Sentry")
 	svcConfig := AddFlags(fl)
 	if err := fl.Parse(args); err != nil {
@@ -71,6 +72,7 @@ Options:
 type appEnv struct {
 	addr           string
 	env            string
+	staticPath     string
 	sessionManager *scs.SessionManager
 	svc            *Services
 }

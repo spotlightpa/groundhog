@@ -3,6 +3,7 @@ package groundhogapp
 import (
 	"io/fs"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/alexedwards/scs/v2"
@@ -38,11 +39,13 @@ func (app *appEnv) routes() http.Handler {
 
 	// Register static files
 	var fsys fs.FS = static.FS
-	// TODO
-	// if app.reloadStatic {
-	// 	root, err := os.OpenRoot(app.staticPath)
-	// 	fsys = root.FS()
-	// }
+	if app.isDev() {
+		root, err := os.OpenRoot(app.staticPath)
+		if err != nil {
+			panic(err)
+		}
+		fsys = root.FS()
+	}
 	fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
