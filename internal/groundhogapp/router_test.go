@@ -36,8 +36,13 @@ func TestRouter(t *testing.T) {
 	}
 	manager := bob.New(t.Context(), b)
 	signer := hmacsig.NewSigner("abc123")
+	serializer := func(v any) ([]byte, error) {
+		msg := hmacsig.NewMessage(time.Now())
+		err := msg.Encode(v)
+		return []byte(signer.Sign(msg)), err
+	}
 
-	srv := httptest.NewTestServer(t, groundhogapp.NewHandler(&groundhogapp.Services{
+	srv := httptest.NewTestServer(t, groundhogapp.NewTestHandler(&groundhogapp.Services{
 		Signer: signer,
 		Bob:    manager,
 	}))
@@ -45,6 +50,7 @@ func TestRouter(t *testing.T) {
 	rb := requests.New(reqtest.Server(srv))
 
 	assert.Run(t, "has 404 page", func(be assert.TB) {
+		be.T().Parallel()
 		m := make(http.Header)
 		be.NilError(rb.
 			Clone().
@@ -55,6 +61,7 @@ func TestRouter(t *testing.T) {
 			Truthy(m.Get("Groundhog-Version")).
 			Equal(m.Get("Content-Type"), "text/html; charset=utf-8")
 	}).Run("has favicon", func(be assert.TB) {
+		be.T().Parallel()
 		m := make(http.Header)
 		be.NilError(rb.
 			Clone().
@@ -63,6 +70,7 @@ func TestRouter(t *testing.T) {
 			Fetch(be.Context())).
 			Match(m.Get("Content-Type"), "icon")
 	}).Run("fails unsigned postCreatePreview", func(be assert.TB) {
+		be.T().Parallel()
 		be.NilError(rb.
 			Clone().
 			Path("/_groundhog/create-preview").
@@ -70,13 +78,15 @@ func TestRouter(t *testing.T) {
 			CheckStatus(http.StatusUnauthorized).
 			Fetch(be.Context()))
 	}).Run("signed but bad postCreatePreview", func(be assert.TB) {
+		be.T().Parallel()
 		be.NilError(rb.
 			Clone().
 			Path("/_groundhog/create-preview").
-			BodyBytes([]byte(signer.Sign(hmacsig.NewMessage(time.Now())))).
+			BodySerializer(serializer, "").
 			CheckStatus(http.StatusBadRequest).
 			Fetch(be.Context()))
-	}).Run("end to end test", func(be assert.TB) {
+	}).Run("good end to end test", func(be assert.TB) {
+		be.T().Parallel()
 		// Create a preview page
 		var req = struct {
 			Command, Path, Data string
@@ -89,13 +99,12 @@ content goes here
 		var rsp struct {
 			Data string `json:"data"`
 		}
-		msg := hmacsig.NewMessage(time.Now())
-		be.NilError(msg.Encode(&req))
+
 		be.
 			NilError(rb.
 				Clone().
 				Path("/_groundhog/create-preview").
-				BodyBytes([]byte(signer.Sign(msg))).
+				BodySerializer(serializer, req).
 				ToJSON(&rsp).
 				Fetch(be.Context())).
 			Truthy(rsp.Data)
@@ -107,8 +116,6 @@ content goes here
 				Command string
 				ID      string
 			}{"PreviewStatus", id}
-			msg := hmacsig.NewMessage(time.Now())
-			be.NilError(msg.Encode(&req))
 			var rsp struct {
 				Data struct {
 					Done  bool   `json:"done"`
@@ -120,7 +127,7 @@ content goes here
 					Clone().
 					Method("QUERY").
 					Path("/_groundhog/preview-status").
-					BodyBytes([]byte(signer.Sign(msg))).
+					BodySerializer(serializer, req).
 					ToJSON(&rsp).
 					Fetch(be.Context())).
 				Falsey(rsp.Data.Error).
@@ -169,6 +176,7 @@ content goes here
 			Path("/news/2026/01/blah/").
 			Fetch(be.Context()))
 	}).Run("bad end to end test", func(be assert.TB) {
+		be.T().Parallel()
 		// Create a preview page
 		var req = struct {
 			Command, Path, Data string
@@ -176,13 +184,11 @@ content goes here
 		var rsp struct {
 			Data string `json:"data"`
 		}
-		msg := hmacsig.NewMessage(time.Now())
-		be.NilError(msg.Encode(&req))
 		be.
 			NilError(rb.
 				Clone().
 				Path("/_groundhog/create-preview").
-				BodyBytes([]byte(signer.Sign(msg))).
+				BodySerializer(serializer, req).
 				ToJSON(&rsp).
 				Fetch(be.Context())).
 			Truthy(rsp.Data)
@@ -194,8 +200,6 @@ content goes here
 				Command string
 				ID      string
 			}{"PreviewStatus", id}
-			msg := hmacsig.NewMessage(time.Now())
-			be.NilError(msg.Encode(&req))
 			var rsp struct {
 				Data struct {
 					Done  bool   `json:"done"`
@@ -207,7 +211,7 @@ content goes here
 					Clone().
 					Method("QUERY").
 					Path("/_groundhog/preview-status").
-					BodyBytes([]byte(signer.Sign(msg))).
+					BodySerializer(serializer, req).
 					ToJSON(&rsp).
 					Fetch(be.Context())).
 				True(time.Since(start) < 30*time.Second)

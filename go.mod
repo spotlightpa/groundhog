@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/alexedwards/scs/v2 v2.9.0
-	github.com/earthboundkid/assert v0.26.8
+	github.com/earthboundkid/assert v0.26.9
 	github.com/earthboundkid/flagx/v2 v2.26.1
 	github.com/earthboundkid/hmacsig v0.26.1
 	github.com/earthboundkid/mid v0.26.2

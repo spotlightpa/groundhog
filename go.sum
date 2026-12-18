@@ -4,6 +4,8 @@ github.com/carlmjohnson/requests v0.26.1 h1:kFt5j1XsynNKoladW2qJdP9S+UdigvGLW+53
 github.com/carlmjohnson/requests v0.26.1/go.mod h1:qMGUsG9/8MbvYRMGwvMBVSQQmRswVcVMAzexVyy038g=
 github.com/earthboundkid/assert v0.26.8 h1:zlWzwjODYqkK8A400NRTc49grEPOfEIrlcZgWenbuX8=
 github.com/earthboundkid/assert v0.26.8/go.mod h1:vctZ82uDOVsYzYb4NP94i/+QRzfJKM2UoNjoehSHODI=
+github.com/earthboundkid/assert v0.26.9 h1:YN46pmCVg6Z6g22IFo/0C10WOpgSkjMDCocQ25bUKoQ=
+github.com/earthboundkid/assert v0.26.9/go.mod h1:vctZ82uDOVsYzYb4NP94i/+QRzfJKM2UoNjoehSHODI=
 github.com/earthboundkid/deque/v2 v2.24.2 h1:U0vh6utzBx922tezr53ryt2tOIJ1GUKMABmYpxCgV48=
 github.com/earthboundkid/deque/v2 v2.24.2/go.mod h1:k/HnjdCUwuMdqNzbS2exS37GEXJBzHSpNBVppL/nEHg=
 github.com/earthboundkid/flagx/v2 v2.26.1 h1:Q9sMXz2Shbq7ApT6HhhJd0SPg8wzOVlyABeZAm9CWSo=

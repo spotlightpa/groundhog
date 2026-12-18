@@ -10,8 +10,8 @@ import (
 	"github.com/spotlightpa/groundhog/static"
 )
 
-// NewHandler builds an http.Handler for use in tests.
-func NewHandler(svc *Services) http.Handler {
+// NewTestHandler builds an http.Handler for use in tests.
+func NewTestHandler(svc *Services) http.Handler {
 	app := &appEnv{svc: svc, env: "test"}
 	return app.routes()
 }
