@@ -3,6 +3,7 @@ package groundhogapp
 import (
 	"net/http"
 	"net/url"
+	"os"
 
 	"github.com/earthboundkid/resperr/v2"
 	"github.com/spotlightpa/groundhog/internal/bob"
@@ -59,7 +60,9 @@ func (app *appEnv) getViewPreview(w http.ResponseWriter, r *http.Request) http.H
 		return app.replyJSONErr(err)
 	}
 	id := r.Form.Get("id")
-	if _, err := app.svc.Bob.FileServer(bob.ID(id)); err != nil {
+	if _, err := app.svc.Bob.FileServer(bob.ID(id)); os.IsNotExist(err) {
+		return http.HandlerFunc(app.notFound)
+	} else if err != nil {
 		return app.replyHTMLErr(err)
 	}
 	app.sessionManager.Put(r.Context(), "preview-id", id)
