@@ -29,7 +29,7 @@ func AddFlags(fl *flag.FlagSet) func() *Services {
 			logger.Println("WARNING: no signing-secret")
 		}
 		if _, err := os.Stat(builder.RepoPath); os.IsNotExist(err) {
-			logger.Print("repo %q not found, cloning", builder.RepoPath)
+			logger.Printf("repo %q not found, cloning", builder.RepoPath)
 			if log, err := builder.CloneAndInstall(context.Background()); err != nil {
 				logger.Print(log)
 				logger.Fatal(err)
